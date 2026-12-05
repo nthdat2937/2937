@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play Together Stock — Seed, Tool & Đơn Hàng</title>
+  <style>
+    :root {
+      --bg: #eef1f6;
+      --panel: #e6eaf1;
+      --card: #ffffff;
+      --card-active-bg: #ebfaf4;
+      --card-active-border: #34d399;
+      --text: #1e293b;
+      --muted: #64748b;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --pill-time-bg: #dcfce7;
+      --pill-time-text: #15803d;
+      --pill-gray-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Header Banner */
+    .hero {
+      background: #e2e7f0;
+      border: 1px solid #d5dce8;
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #34d399, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
+    }
+
+    .hero h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* Thanh nút bật âm thanh & thông báo */
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .action-btn:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .action-btn.on {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #047857;
+    }
+
+    .sub-status {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 14px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .dot.err { background: var(--red); }
+
+    /* Bố cục 3 cột: Seed, Tool & Đơn hàng */
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .columns { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 620px) {
+      .columns { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid #d8dfe9;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 6px 14px;
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #dce3ee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .panel-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .cycle-box {
+      text-align: right;
+    }
+
+    .cycle-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .cycle-label.waiting {
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    .cycle-time {
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.25s;
+    }
+
+    .item-list.syncing {
+      opacity: 0.5;
+    }
+
+    /* Thẻ vật phẩm */
+    .stock-card {
+      background: var(--card);
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stock-card.in-stock {
+      background: var(--card-active-bg);
+      border-color: var(--card-active-border);
+    }
+
+    .stock-card.pop {
+      animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .item-thumb {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .item-thumb img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .item-info {
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .item-sub-en {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .item-ago {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--pill-gray-bg);
+      color: var(--muted);
+    }
+
+    .stock-card.in-stock .item-ago {
+      background: var(--pill-time-bg);
+      color: var(--pill-time-text);
+    }
+
+    .status-badge {
+      flex-shrink: 0;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.15;
+      padding: 6px 10px;
+      border-radius: 999px;
+      min-width: 68px;
+      letter-spacing: 0.2px;
+    }
+
+    .status-badge.in {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    }
+
+    .status-badge.out {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .status-badge.wait {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    /* Giao diện cột Đơn Hàng + Thanh tiến trình qua các mốc */
+    .order-main-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .order-summary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .order-stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .order-stat-box span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .order-stat-box strong {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .order-stat-box.highlight strong {
+      color: #2563eb;
+    }
+
+    .timeline-section {
+      padding: 4px 2px 0;
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+      gap: 6px;
+    }
+
+    .tz-tag {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .timeline-track-wrap {
+      position: relative;
+      padding: 10px 0 24px;
+      margin: 0 8px;
+    }
+
+    .timeline-rail {
+      position: relative;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+
+    .timeline-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .timeline-cursor {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+      z-index: 3;
+      transition: left 0.5s ease;
+    }
+
+    .timeline-node {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .node-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      border: 2px solid #ffffff;
+      transition: 0.25s;
+    }
+
+    .timeline-node.passed .node-dot {
+      background: #10b981;
+    }
+
+    .timeline-node.next .node-dot {
+      background: #f59e0b;
+      transform: scale(1.2);
+    }
+
+    .node-label {
+      position: absolute;
+      top: 16px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-node.passed .node-label {
+      color: #059669;
+    }
+
+    .timeline-node.next .node-label {
+      color: #d97706;
+      font-weight: 800;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 24px 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-icon">🌱</div>
+        <div>
+          <h1>Play Together Stock</h1>
+          <p>Theo dõi Hạt giống (5 phút), Nông cụ (30 phút) và chu kỳ reset Đơn hàng (4 tiếng).</p>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button class="action-btn on" id="sound-toggle-btn" onclick="toggleSound()">
+          🔊 Âm báo: Bật
+        </button>
+        <button class="action-btn" id="notif-btn" onclick="requestDesktopNotif()">
+          🔔 Bật thông báo máy
+        </button>
+        <button class="action-btn" onclick="testAlert()">
+          ▶ Nghe thử
+        </button>
+      </div>
+    </div>
+
+    <div class="sub-status">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">Đang kết nối dữ liệu thực tế...</span>
+    </div>
+
+    <div class="columns">
+      <!-- Cột 1: Seed -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-badge-icon">🌱</div>
+            <div>
+              <div class="panel-title">Hạt giống</div>
+              <div class="panel-sub">Chu kỳ 5 phút</div>
+            </div>
+          </div>
+          <div class="cycle-box">
+            <span class="cycle-label" id="seed-cycle-label">Đợt tiếp theo</span>
+            <span class="cycle-time" id="seed-countdown">05:00</span>
+          </div>
+        </div>
+        <div class="item-list" id="seed-list">
+          <div class="empty-msg">Đang tải danh sách hạt giống...</div>
+        </div>
+      </div>
+
+      <!-- Cột 2: Tool -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-badge-icon">🛠️</div>
+            <div>
+              <div class="panel-title">Nông cụ</div>
+              <div class="panel-sub">Chu kỳ 30 phút</div>
+            </div>
+          </div>
+          <div class="cycle-box">
+            <span class="cycle-label" id="tool-cycle-label">Đợt tiếp theo</span>
+            <span class="cycle-time" id="tool-countdown">30:00</span>
+          </div>
+        </div>
+        <div class="item-list" id="tool-list">
+          <div class="empty-msg">Đang tải danh sách nông cụ...</div>
+        </div>
+      </div>
+
+      <!-- Cột 3: Đơn hàng -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-badge-icon">📦</div>
+            <div>
+              <div class="panel-title">Đơn hàng</div>
+              <div class="panel-sub">Reset mỗi 4 tiếng</div>
+            </div>
+          </div>
+          <div class="cycle-box">
+            <span class="cycle-label">Còn lại</span>
+            <span class="cycle-time" id="order-countdown">04:00:00</span>
+          </div>
+        </div>
+
+        <div class="order-main-card">
+          <div class="order-summary-row">
+            <div class="order-stat-box">
+              <span>Đợt hiện tại</span>
+              <strong id="order-current-slot">--:00</strong>
+            </div>
+            <div class="order-stat-box highlight">
+              <span>Reset tiếp theo</span>
+              <strong id="order-next-slot">--:00</strong>
+            </div>
+          </div>
+
+          <div class="timeline-section">
+            <div class="timeline-header">
+              <span>Tiến trình trong ngày <span class="tz-tag" id="tz-badge">Auto</span></span>
+              <span id="order-day-pct">0%</span>
+            </div>
+            <div class="timeline-track-wrap">
+              <div class="timeline-rail" id="order-timeline">
+                <div class="timeline-fill" id="order-timeline-fill" style="width: 0%;"></div>
+                <div class="timeline-cursor" id="order-timeline-cursor" style="left: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = window.location.protocol.startsWith("http") ? "/api/seeds" : "http://localhost:3000/api/seeds";
+    let seedsData = [];
+    let toolsData = [];
+    let clockOffset = 0;
+    let seedTransition = false;
+    let toolTransition = false;
+    let prevSeedSig = "";
+    let prevToolSig = "";
+    let soundEnabled = localStorage.getItem("pt_sound_on") !== "false";
+
+    const USER_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
+    const ORDER_HOURS = [1, 5, 9, 13, 17, 21];
+    const TIMELINE_LABELS = ["01:00", "05:00", "09:00", "13:00", "17:00", "21:00", "01:00"];
+
+    function playRestockChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const notes = [587.33, 880];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.42);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function updateControlButtons() {
+      const soundBtn = document.getElementById("sound-toggle-btn");
+      soundBtn.classList.toggle("on", soundEnabled);
+      soundBtn.textContent = soundEnabled ? "🔊 Âm báo: Bật" : "🔇 Âm báo: Tắt";
+
+      const notifBtn = document.getElementById("notif-btn");
+      if (!("Notification" in window)) {
+        notifBtn.textContent = "🚫 Trình duyệt không hỗ trợ";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        notifBtn.classList.add("on");
+        notifBtn.textContent = "✅ Đã bật thông báo máy";
+      } else if (Notification.permission === "denied") {
+        notifBtn.classList.remove("on");
+        notifBtn.textContent = "⚠️ Đang bị chặn thông báo";
+      } else {
+        notifBtn.classList.remove("on");
+        notifBtn.textContent = "🔔 Bật thông báo máy";
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("pt_sound_on", String(soundEnabled));
+      updateControlButtons();
+      if (soundEnabled) playRestockChime();
+    }
+
+    async function requestDesktopNotif() {
+      if (!("Notification" in window)) return;
+      if (window.location.protocol === "file:") {
+        alert("Ông chủ hãy mở web qua địa chỉ http://localhost:3000 trên trình duyệt để bật thông báo hệ thống nhé!");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateControlButtons();
+      if (perm === "granted") {
+        notifyCurrentInStock("🔔 Đã bật thông báo Play Together Stock!");
+      }
+    }
+
+    function sendSystemNotification(title, body, iconUrl) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const notif = new Notification(title, {
+          body,
+          icon: iconUrl || "https://ggtradegame.com/favicon.ico",
+          tag: "pt-stock-restock-" + Date.now()
+        });
+        notif.onclick = () => {
+          window.focus();
+          notif.close();
+        };
+      } catch (e) {}
+    }
+
+    // Mỗi món đang IN GAME NOW xếp thành 1 hàng dọc riêng biệt
+    function notifyCurrentInStock(customTitle) {
+      const inSeeds = seedsData.filter(s => s.inStock);
+      const inTools = toolsData.filter(t => t.inStock);
+
+      const lines = [];
+      inSeeds.forEach(s => lines.push(`🌱 ${s.name}`));
+      inTools.forEach(t => lines.push(`🛠️ ${t.name}`));
+
+      if (lines.length === 0) {
+        lines.push("❌ Đợt này không có vật phẩm nào mở bán");
+      }
+
+      const firstItem = inSeeds[0] || inTools[0];
+      const iconUrl = firstItem && firstItem.image ? firstItem.image : "https://ggtradegame.com/favicon.ico";
+
+      sendSystemNotification(
+        customTitle || "✨ Play Together vừa Restock!",
+        lines.join("\n"),
+        iconUrl
+      );
+    }
+
+    function testAlert() {
+      playRestockChime();
+      notifyCurrentInStock("✨ Đang mở bán trong game:");
+    }
+
+    function initTimelineNodes() {
+      document.getElementById("tz-badge").textContent = USER_TIMEZONE;
+      const rail = document.getElementById("order-timeline");
+      TIMELINE_LABELS.forEach((label, idx) => {
+        const pct = (idx / 6) * 100;
+        const node = document.createElement("div");
+        node.className = "timeline-node";
+        node.dataset.idx = idx;
+        node.style.left = `${pct}%`;
+        node.innerHTML = `
+          <div class="node-dot"></div>
+          <span class="node-label">${label}</span>
+        `;
+        rail.appendChild(node);
+      });
+    }
+
+    function renderList(containerId, items, isSyncing, fallbackEmoji, animate) {
+      const el = document.getElementById(containerId);
+      el.classList.toggle("syncing", isSyncing);
+
+      if (!items || !items.length) {
+        el.innerHTML = `<div class="empty-msg">Chưa có dữ liệu mục này.</div>`;
+        return;
+      }
+
+      el.innerHTML = items.map((item, idx) => {
+        const thumb = item.image
+          ? `<img src="${item.image}" alt="${item.rawName}" referrerpolicy="no-referrer" onerror="this.parentElement.textContent='${fallbackEmoji}'">`
+          : fallbackEmoji;
+
+        let badgeHtml = "";
+        if (isSyncing) {
+          badgeHtml = `<span class="status-badge wait">ĐANG CẬP<br>NHẬT</span>`;
+        } else if (item.inStock) {
+          badgeHtml = `<span class="status-badge in">IN GAME<br>NOW</span>`;
+        } else {
+          badgeHtml = `<span class="status-badge out">NOT IN<br>GAME</span>`;
+        }
+
+        const activeClass = (!isSyncing && item.inStock) ? "in-stock" : "";
+        const popClass = animate ? "pop" : "";
+        const delay = animate ? `style="animation-delay: ${idx * 55}ms"` : "";
+
+        return `
+          <div class="stock-card ${activeClass} ${popClass}" ${delay}>
+            <div class="item-left">
+              <div class="item-thumb">${thumb}</div>
+              <div class="item-info">
+                <div class="item-name">${item.name}</div>
+                <div class="item-sub-en">${item.rawName}</div>
+                ${item.ago ? `<span class="item-ago">${item.ago}</span>` : ""}
+              </div>
+            </div>
+            ${badgeHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getLocalZonedTime(syncedMs) {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: USER_TIMEZONE,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).formatToParts(new Date(syncedMs));
+
+      const map = {};
+      parts.forEach(p => { map[p.type] = Number(p.value); });
+      return {
+        hour: map.hour === 24 ? 0 : map.hour,
+        minute: map.minute,
+        second: map.second
+      };
+    }
+
+    function updateOrderTimeline(syncedMs) {
+      const { hour, minute, second } = getLocalZonedTime(syncedMs);
+      const totalSecFrom1AM = (((hour - 1 + 24) % 24) * 3600) + minute * 60 + second;
+      const slotIndex = Math.floor(totalSecFrom1AM / 14400);
+      const currentSlotHour = ORDER_HOURS[slotIndex];
+      const nextSlotHour = ORDER_HOURS[(slotIndex + 1) % 6];
+      const remainSec = 14400 - (totalSecFrom1AM % 14400);
+
+      const hh = String(Math.floor(remainSec / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((remainSec % 3600) / 60)).padStart(2, "0");
+      const ss = String(remainSec % 60).padStart(2, "0");
+      document.getElementById("order-countdown").textContent = `${hh}:${mm}:${ss}`;
+
+      document.getElementById("order-current-slot").textContent = `${String(currentSlotHour).padStart(2, "0")}:00`;
+      document.getElementById("order-next-slot").textContent = `${String(nextSlotHour).padStart(2, "0")}:00`;
+
+      const dayPct = Math.min(100, Math.max(0, (totalSecFrom1AM / 86400) * 100));
+      document.getElementById("order-timeline-fill").style.width = `${dayPct.toFixed(2)}%`;
+      document.getElementById("order-timeline-cursor").style.left = `${dayPct.toFixed(2)}%`;
+      document.getElementById("order-day-pct").textContent = `${Math.floor(dayPct)}%`;
+
+      document.querySelectorAll(".timeline-node").forEach(node => {
+        const idx = Number(node.dataset.idx);
+        node.classList.toggle("passed", idx <= slotIndex);
+        node.classList.toggle("next", idx === slotIndex + 1);
+      });
+    }
+
+    async function fetchStock(forceAnim = false) {
+      const dot = document.getElementById("status-dot");
+      const text = document.getElementById("status-text");
+
+      try {
+        const reqStart = Date.now();
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "API lỗi");
+
+        if (data.serverTime) {
+          const rtt = Date.now() - reqStart;
+          clockOffset = (data.serverTime + rtt / 2) - Date.now();
+        }
+
+        const newSeeds = data.seeds || [];
+        const newTools = data.tools || [];
+
+        const seedStockKey = newSeeds.map(s => `${s.rawName}:${s.inStock}`).join("|");
+        const toolStockKey = newTools.map(t => `${t.rawName}:${t.inStock}`).join("|");
+
+        const seedChanged = prevSeedSig !== "" && seedStockKey !== prevSeedSig;
+        const toolChanged = prevToolSig !== "" && toolStockKey !== prevToolSig;
+
+        if (seedTransition && (seedChanged || forceAnim)) {
+          seedTransition = false;
+          const lbl = document.getElementById("seed-cycle-label");
+          lbl.textContent = "Đợt tiếp theo";
+          lbl.classList.remove("waiting");
+        }
+
+        if (toolTransition && (toolChanged || forceAnim)) {
+          toolTransition = false;
+          const lbl = document.getElementById("tool-cycle-label");
+          lbl.textContent = "Đợt tiếp theo";
+          lbl.classList.remove("waiting");
+        }
+
+        seedsData = newSeeds;
+        toolsData = newTools;
+        prevSeedSig = seedStockKey;
+        prevToolSig = toolStockKey;
+
+        if (seedChanged || toolChanged) {
+          playRestockChime();
+          notifyCurrentInStock("✨ Play Together vừa Restock!");
+        }
+
+        dot.classList.remove("err");
+        const syncedNow = new Date(Date.now() + clockOffset);
+        const timeStr = syncedNow.toLocaleTimeString("vi-VN", {
+          timeZone: USER_TIMEZONE,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+        text.textContent = `Đã đồng bộ giờ chuẩn lúc ${timeStr} (${USER_TIMEZONE})`;
+
+        renderList("seed-list", seedsData, seedTransition, "🌱", seedChanged || forceAnim);
+        renderList("tool-list", toolsData, toolTransition, "🛠️", toolChanged || forceAnim);
+      } catch (err) {
+        dot.classList.add("err");
+        text.textContent = "Mất kết nối tới server.js (Hãy kiểm tra node server.js)";
+      }
+    }
+
+    let lastSeedCycle = -1;
+    let lastToolCycle = -1;
+    let lastOrderSlot = -1;
+
+    function updateTimers() {
+      const syncedMs = Date.now() + clockOffset;
+      const { hour, minute, second } = getLocalZonedTime(syncedMs);
+      const totalSec = minute * 60 + second;
+
+      const seedCycle = Math.floor(totalSec / 300);
+      const seedRemain = 300 - (totalSec % 300);
+      document.getElementById("seed-countdown").textContent =
+        `${String(Math.floor(seedRemain / 60)).padStart(2, "0")}:${String(seedRemain % 60).padStart(2, "0")}`;
+
+      if (lastSeedCycle !== -1 && seedCycle !== lastSeedCycle) {
+        seedTransition = true;
+        const lbl = document.getElementById("seed-cycle-label");
+        lbl.textContent = "Đang chờ stock";
+        lbl.classList.add("waiting");
+        renderList("seed-list", seedsData, true, "🌱", false);
+
+        setTimeout(() => fetchStock(false), 2500);
+        setTimeout(() => fetchStock(false), 5500);
+        setTimeout(() => fetchStock(true), 8500);
+      }
+      lastSeedCycle = seedCycle;
+
+      const toolCycle = Math.floor(totalSec / 1800);
+      const toolRemain = 1800 - (totalSec % 1800);
+      document.getElementById("tool-countdown").textContent =
+        `${String(Math.floor(toolRemain / 60)).padStart(2, "0")}:${String(toolRemain % 60).padStart(2, "0")}`;
+
+      if (lastToolCycle !== -1 && toolCycle !== lastToolCycle) {
+        toolTransition = true;
+        const lbl = document.getElementById("tool-cycle-label");
+        lbl.textContent = "Đang chờ stock";
+        lbl.classList.add("waiting");
+        renderList("tool-list", toolsData, true, "🛠️", false);
+
+        setTimeout(() => fetchStock(false), 3000);
+        setTimeout(() => fetchStock(true), 8500);
+      }
+      lastToolCycle = toolCycle;
+
+      const totalSecFrom1AM = (((hour - 1 + 24) % 24) * 3600) + minute * 60 + second;
+      const orderSlot = Math.floor(totalSecFrom1AM / 14400);
+      if (lastOrderSlot !== -1 && orderSlot !== lastOrderSlot) {
+        playRestockChime();
+        sendSystemNotification(
+          "📦 Đơn hàng Play Together đã Reset!",
+          `Đã bước sang đợt đơn hàng mới lúc ${String(ORDER_HOURS[orderSlot]).padStart(2, "0")}:00.`
+        );
+      }
+      lastOrderSlot = orderSlot;
+
+      updateOrderTimeline(syncedMs);
+    }
+
+    updateControlButtons();
+    initTimelineNodes();
+    fetchStock(true);
+    setInterval(() => fetchStock(false), 20000);
+    setInterval(updateTimers, 1000);
+    updateTimers();
+  </script>
+</body>
+</html>
