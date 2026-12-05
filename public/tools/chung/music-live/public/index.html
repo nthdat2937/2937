@@ -717,7 +717,7 @@
                             <span>Monkeytype</span>
                         </button>
                         <button id="btn-open-webstock" class="btn-start-game liquid-glass-btn pill-btn"
-                            onclick="window.open('/webstock/', '_blank')" title="Mở WebStock Theo Dõi Hạt Giống Play Together">
+                            onclick="openWebstockModal()" title="Mở WebStock Theo Dõi Hạt Giống Play Together">
                             <span class="game-btn-icon">🌱</span>
                             <span>WebStock</span>
                         </button>
@@ -3128,6 +3128,30 @@
                 </button>
             </div>
             <div id="chat-commands-list-body" style="display: flex; flex-direction: column; gap: 14px; max-height: 65vh; overflow-y: auto; padding-right: 4px;"></div>
+        </div>
+    </dialog>
+
+    <!-- 6. Modal Nhúng WebStock (Play Together Stock Tracker) -->
+    <dialog id="webstock-modal" class="modern-app-dialog" aria-labelledby="webstock-dialog-title" onclick="if(event.target === this) closeWebstockModal()" style="max-width: min(960px, 95vw); width: 95vw;">
+        <div class="modern-dialog-inner" style="max-width: 100%; padding: 14px 16px;">
+            <div class="modern-dialog-header" style="margin-bottom: 10px;">
+                <div class="modern-dialog-title-wrap">
+                    <span class="material-symbols-outlined dialog-brand-icon" style="color: #4ade80;">eco</span>
+                    <div>
+                        <h3 id="webstock-dialog-title">WebStock • Theo Dõi Stock Play Together</h3>
+                        <p class="modern-dialog-sub">Xem hạt giống &amp; dụng cụ trực tiếp ngay trên Music Live</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <button type="button" class="modern-dialog-close" onclick="window.open('/webstock/', '_blank')" title="Mở trong tab mới">
+                        <span class="material-symbols-outlined">open_in_new</span>
+                    </button>
+                    <button type="button" class="modern-dialog-close" onclick="closeWebstockModal()" title="Đóng">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+            </div>
+            <iframe id="webstock-modal-iframe" title="WebStock Play Together" style="width: 100%; height: 74vh; border: none; border-radius: 12px; background: #0b1220;" loading="lazy"></iframe>
         </div>
     </dialog>
 

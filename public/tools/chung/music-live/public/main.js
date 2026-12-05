@@ -3402,6 +3402,20 @@ function cancelReply() {
     document.getElementById('reply-container').classList.add('hidden');
 }
 
+function openWebstockModal() {
+    const dlg = document.getElementById('webstock-modal');
+    const iframe = document.getElementById('webstock-modal-iframe');
+    if (!dlg) return;
+    if (iframe && !iframe.getAttribute('src')) {
+        iframe.setAttribute('src', '/webstock/');
+    }
+    openDialogSafe(dlg);
+}
+
+function closeWebstockModal() {
+    closeDialogSafe(document.getElementById('webstock-modal'));
+}
+
 function toggleChatToolsMenu(event) {
     if (event) event.stopPropagation();
     const popover = document.getElementById('chat-tools-popover');
